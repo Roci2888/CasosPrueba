@@ -17,7 +17,7 @@ import java.util.Map;
 @RequestMapping("/api/prestamos")
 public class PrestamoController {
 
-    private PrestamoService prestamoService;
+    private final PrestamoService prestamoService;
 
     public PrestamoController(PrestamoService prestamoService) {
         this.prestamoService = prestamoService;
@@ -49,3 +49,4 @@ public class PrestamoController {
     public record SolicitudRequest(String cadena) {
     }
 }
+
