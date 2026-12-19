@@ -1,7 +1,7 @@
-package com.example.CasosPrueba;
+package com.example.casosprueba;
 
-import com.example.CasosPrueba.models.Prestamo;
-import com.example.CasosPrueba.services.PrestamoService;
+import com.example.casosprueba.models.Prestamo;
+import com.example.casosprueba.services.PrestamoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

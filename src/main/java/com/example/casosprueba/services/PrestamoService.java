@@ -1,6 +1,6 @@
-package com.example.CasosPrueba.services;
+package com.example.casosprueba.services;
 
-import com.example.CasosPrueba.models.Prestamo;
+import com.example.casosprueba.models.Prestamo;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 

@@ -1,4 +1,4 @@
-package com.example.CasosPrueba.models;
+package com.example.casosprueba.models;
 
 import java.time.LocalDate;
 import java.util.List;
