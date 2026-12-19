@@ -1,7 +1,7 @@
-package com.example.CasosPrueba.controllers;
+package com.example.casosprueba.controllers;
 
-import com.example.CasosPrueba.models.Prestamo;
-import com.example.CasosPrueba.services.PrestamoService;
+import com.example.casosprueba.models.Prestamo;
+import com.example.casosprueba.services.PrestamoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,7 +17,7 @@ import java.util.Map;
 @RequestMapping("/api/prestamos")
 public class PrestamoController {
 
-    private PrestamoService prestamoService;
+    private final PrestamoService prestamoService;
 
     public PrestamoController(PrestamoService prestamoService) {
         this.prestamoService = prestamoService;

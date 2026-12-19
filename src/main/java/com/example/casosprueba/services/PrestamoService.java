@@ -1,6 +1,6 @@
-package com.example.CasosPrueba.services;
+package com.example.casosprueba.services;
 
-import com.example.CasosPrueba.models.Prestamo;
+import com.example.casosprueba.models.Prestamo;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +25,7 @@ public class PrestamoService {
     private static final Pattern CODIGO_LIBRO_PATTERN = Pattern.compile("^[A-Z]{3}-\\d{4}$");
     private static final Pattern RUT_FORMATO_PATTERN = Pattern.compile("^\\d{2}\\.\\d{3}\\.\\d{3}-[\\dK]$");
     private static final DateTimeFormatter FECHA_FORMATTER = DateTimeFormatter.ISO_LOCAL_DATE;
+    private static final String CAMPO_FECHA_DEVOLUCION = "fecha_devolucion";
 
     private static final Map<String, Integer> PLAZO_MAXIMO_DIAS = Map.of(
             "estudiante", 7,
@@ -38,32 +39,17 @@ public class PrestamoService {
         this.catalogoCodigos = cargarCatalogo("libros.csv");
     }
 
-    public PrestamoService(Set<String> catalogoCodigos) {
-        this.catalogoCodigos = Set.copyOf(catalogoCodigos);
-    }
-
     public Prestamo validarSolicitud(String cadena) {
-        Prestamo prestamo = new Prestamo();
-
         if (cadena == null) {
-            prestamo.setEstructuraInvalida(true);
-            prestamo.setValido(false);
-            prestamo.setErrores(List.of(
-                    new Prestamo.ErrorValidacion("cadena", "La cadena debe contener exactamente 5 campos")
-            ));
-            return prestamo;
+            return crearErrorEstructura();
         }
 
         String[] campos = cadena.split(",", -1);
         if (campos.length != 5) {
-            prestamo.setEstructuraInvalida(true);
-            prestamo.setValido(false);
-            prestamo.setErrores(List.of(
-                    new Prestamo.ErrorValidacion("cadena", "La cadena debe contener exactamente 5 campos")
-            ));
-            return prestamo;
+            return crearErrorEstructura();
         }
 
+        Prestamo prestamo = new Prestamo();
         prestamo.setCodigoLibro(campos[0].trim());
         prestamo.setRutUsuario(campos[1].trim());
         prestamo.setTipoUsuario(campos[2].trim());
@@ -77,7 +63,7 @@ public class PrestamoService {
         boolean tipoValido = validarTipoUsuario(prestamo.getTipoUsuario(), errores);
 
         LocalDate fechaPrestamo = parsearFechaEstricto(fechaPrestamoTexto);
-        boolean fechaPrestamoValida = validarFechaPrestamo(fechaPrestamoTexto, fechaPrestamo, errores);
+        boolean fechaPrestamoValida = validarFechaPrestamo(fechaPrestamo, errores);
         if (fechaPrestamoValida) {
             prestamo.setFechaPrestamo(fechaPrestamo);
         }
@@ -86,15 +72,7 @@ public class PrestamoService {
         if (fechaDevolucion != null) {
             prestamo.setFechaDevolucion(fechaDevolucion);
         }
-        validarFechaDevolucion(
-                fechaDevolucionTexto,
-                fechaDevolucion,
-                prestamo.getFechaPrestamo(),
-                fechaPrestamoValida,
-                prestamo.getTipoUsuario(),
-                tipoValido,
-                errores
-        );
+        validarFechaDevolucion(prestamo, fechaDevolucion, fechaPrestamoValida, tipoValido, errores);
 
         if (errores.isEmpty()) {
             prestamo.setValido(true);
@@ -103,6 +81,16 @@ public class PrestamoService {
             prestamo.setValido(false);
             prestamo.setErrores(errores);
         }
+        return prestamo;
+    }
+
+    private Prestamo crearErrorEstructura() {
+        Prestamo prestamo = new Prestamo();
+        prestamo.setEstructuraInvalida(true);
+        prestamo.setValido(false);
+        prestamo.setErrores(List.of(
+                new Prestamo.ErrorValidacion("cadena", "La cadena debe contener exactamente 5 campos")
+        ));
         return prestamo;
     }
 
@@ -155,7 +143,7 @@ public class PrestamoService {
         return true;
     }
 
-    private boolean validarFechaPrestamo(String fechaTexto, LocalDate fecha, List<Prestamo.ErrorValidacion> errores) {
+    private boolean validarFechaPrestamo(LocalDate fecha, List<Prestamo.ErrorValidacion> errores) {
         if (fecha == null) {
             errores.add(new Prestamo.ErrorValidacion("fecha_prestamo", "Formato de fecha no válido"));
             return false;
@@ -168,30 +156,28 @@ public class PrestamoService {
     }
 
     private void validarFechaDevolucion(
-            String fechaTexto,
+            Prestamo prestamo,
             LocalDate fechaDevolucion,
-            LocalDate fechaPrestamo,
             boolean fechaPrestamoValida,
-            String tipoUsuario,
             boolean tipoValido,
             List<Prestamo.ErrorValidacion> errores
     ) {
         if (fechaDevolucion == null) {
-            errores.add(new Prestamo.ErrorValidacion("fecha_devolucion", "Formato de fecha no válido"));
+            errores.add(new Prestamo.ErrorValidacion(CAMPO_FECHA_DEVOLUCION, "Formato de fecha no válido"));
             return;
         }
-        if (!fechaPrestamoValida || fechaPrestamo == null) {
+        if (!fechaPrestamoValida || prestamo.getFechaPrestamo() == null) {
             return;
         }
-        if (!fechaDevolucion.isAfter(fechaPrestamo)) {
-            errores.add(new Prestamo.ErrorValidacion("fecha_devolucion", "La fecha de devolución debe ser posterior a la fecha de préstamo"));
+        if (!fechaDevolucion.isAfter(prestamo.getFechaPrestamo())) {
+            errores.add(new Prestamo.ErrorValidacion(CAMPO_FECHA_DEVOLUCION, "La fecha de devolución debe ser posterior a la fecha de préstamo"));
             return;
         }
         if (tipoValido) {
-            long dias = ChronoUnit.DAYS.between(fechaPrestamo, fechaDevolucion);
-            int limiteDias = PLAZO_MAXIMO_DIAS.get(tipoUsuario);
+            long dias = ChronoUnit.DAYS.between(prestamo.getFechaPrestamo(), fechaDevolucion);
+            int limiteDias = PLAZO_MAXIMO_DIAS.get(prestamo.getTipoUsuario());
             if (dias > limiteDias) {
-                errores.add(new Prestamo.ErrorValidacion("fecha_devolucion", "El plazo excede el máximo permitido para el tipo de usuario"));
+                errores.add(new Prestamo.ErrorValidacion(CAMPO_FECHA_DEVOLUCION, "El plazo excede el máximo permitido para el tipo de usuario"));
             }
         }
     }

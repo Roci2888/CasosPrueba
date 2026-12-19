@@ -1,4 +1,4 @@
-package com.example.CasosPrueba;
+package com.example.casosprueba;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

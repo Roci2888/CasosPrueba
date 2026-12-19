@@ -1,4 +1,4 @@
-package com.example.CasosPrueba;
+package com.example.casosprueba;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
