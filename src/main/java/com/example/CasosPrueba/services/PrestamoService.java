@@ -3,6 +3,7 @@ package com.example.CasosPrueba.services;
 import com.example.CasosPrueba.models.Prestamo;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
+
 
 @Service
 public class PrestamoService {
@@ -36,10 +38,6 @@ public class PrestamoService {
 
     public PrestamoService() {
         this.catalogoCodigos = cargarCatalogo("libros.csv");
-    }
-
-    public PrestamoService(Set<String> catalogoCodigos) {
-        this.catalogoCodigos = Set.copyOf(catalogoCodigos);
     }
 
     public Prestamo validarSolicitud(String cadena) {

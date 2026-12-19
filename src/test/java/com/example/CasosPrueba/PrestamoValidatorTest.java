@@ -18,14 +18,7 @@ class PrestamoValidatorTest {
 
     @BeforeEach
     void setUp() {
-        prestamoService = new PrestamoService(Set.of(
-                "INF-0001",
-                "INF-0042",
-                "MAT-0107",
-                "FIS-0230",
-                "QUI-0015",
-                "HIS-0500"
-        ));
+        prestamoService = new PrestamoService();
     }
 
     // --- Caso válido general ---
