@@ -49,4 +49,3 @@ public class PrestamoController {
     public record SolicitudRequest(String cadena) {
     }
 }
-

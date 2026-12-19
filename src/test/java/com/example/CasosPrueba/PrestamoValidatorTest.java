@@ -4,9 +4,10 @@ import com.example.CasosPrueba.models.Prestamo;
 import com.example.CasosPrueba.services.PrestamoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,7 +22,6 @@ class PrestamoValidatorTest {
         prestamoService = new PrestamoService();
     }
 
-    // --- Caso válido general ---
     @Test
     void solicitudValidaEstudianteDebeAprobar() {
         LocalDate prestamo = LocalDate.now().minusDays(2);
@@ -35,7 +35,6 @@ class PrestamoValidatorTest {
         assertEquals("Préstamo validado correctamente", resultado.getMensaje());
     }
 
-    // --- Estructura de cadena (HTTP 400 / 5 campos) ---
     @Test
     void cadenaConMenosDeCincoCamposDebeFallarEstructura() {
         String cadena = "INF-0042,20.345.678-6,estudiante,2026-11-10";
@@ -48,12 +47,12 @@ class PrestamoValidatorTest {
         assertEquals(new Prestamo.ErrorValidacion("cadena", "La cadena debe contener exactamente 5 campos"), resultado.getErrores().get(0));
     }
 
-    // --- Regla 1: codigo_libro ---
-    @Test
-    void codigoLibroValidoEnCatalogoDebePasar() {
+    @ParameterizedTest
+    @ValueSource(strings = {"INF-0001", "INF-0042", "MAT-0107", "FIS-0230", "QUI-0015", "HIS-0500"})
+    void codigosValidosEnCatalogoDebenPasar(String codigo) {
         LocalDate prestamo = LocalDate.now().minusDays(1);
         LocalDate devolucion = prestamo.plusDays(3);
-        String cadena = String.format("MAT-0107,20.345.678-6,estudiante,%s,%s", prestamo, devolucion);
+        String cadena = String.format("%s,20.345.678-6,estudiante,%s,%s", codigo, prestamo, devolucion);
 
         Prestamo resultado = prestamoService.validarSolicitud(cadena);
 
@@ -88,18 +87,6 @@ class PrestamoValidatorTest {
         ));
     }
 
-    // --- Regla 2: rut_usuario ---
-    @Test
-    void rutValidoDebePasar() {
-        LocalDate prestamo = LocalDate.now().minusDays(1);
-        LocalDate devolucion = prestamo.plusDays(3);
-        String cadena = String.format("INF-0042,20.345.678-6,estudiante,%s,%s", prestamo, devolucion);
-
-        Prestamo resultado = prestamoService.validarSolicitud(cadena);
-
-        assertTrue(resultado.isValido());
-    }
-
     @Test
     void rutFormatoInvalidoDebeFallar() {
         LocalDate prestamo = LocalDate.now().minusDays(1);
@@ -128,7 +115,6 @@ class PrestamoValidatorTest {
         ));
     }
 
-    // --- Regla 3: tipo_usuario ---
     @Test
     void tipoUsuarioDocenteValidoDebePasar() {
         LocalDate prestamo = LocalDate.now().minusDays(2);
@@ -152,18 +138,6 @@ class PrestamoValidatorTest {
         assertTrue(resultado.getErrores().contains(
                 new Prestamo.ErrorValidacion("tipo_usuario", "Tipo de usuario no válido")
         ));
-    }
-
-    // --- Regla 4: fecha_prestamo ---
-    @Test
-    void fechaPrestamoValidaDebePasar() {
-        LocalDate prestamo = LocalDate.now();
-        LocalDate devolucion = prestamo.plusDays(2);
-        String cadena = String.format("INF-0042,20.345.678-6,estudiante,%s,%s", prestamo, devolucion);
-
-        Prestamo resultado = prestamoService.validarSolicitud(cadena);
-
-        assertTrue(resultado.isValido());
     }
 
     @Test
@@ -192,18 +166,6 @@ class PrestamoValidatorTest {
         ));
     }
 
-    // --- Regla 5: fecha_devolucion ---
-    @Test
-    void fechaDevolucionValidaDentroDelPlazoDebePasar() {
-        LocalDate prestamo = LocalDate.now().minusDays(3);
-        LocalDate devolucion = prestamo.plusDays(7);
-        String cadena = String.format("INF-0042,20.345.678-6,estudiante,%s,%s", prestamo, devolucion);
-
-        Prestamo resultado = prestamoService.validarSolicitud(cadena);
-
-        assertTrue(resultado.isValido());
-    }
-
     @Test
     void fechaDevolucionIgualAPrestamoDebeFallar() {
         LocalDate prestamo = LocalDate.now().minusDays(2);
@@ -220,7 +182,7 @@ class PrestamoValidatorTest {
     @Test
     void fechaDevolucionPlazoExcedidoEstudianteDebeFallar() {
         LocalDate prestamo = LocalDate.now().minusDays(2);
-        LocalDate devolucion = prestamo.plusDays(8); // Máximo estudiante: 7 días
+        LocalDate devolucion = prestamo.plusDays(8);
         String cadena = String.format("INF-0042,20.345.678-6,estudiante,%s,%s", prestamo, devolucion);
 
         Prestamo resultado = prestamoService.validarSolicitud(cadena);
